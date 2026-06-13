@@ -24,6 +24,5 @@ app:
     secret: "dev-secret-change-me-dev-secret-change-me"
     expiresSeconds: 3600
   cors:
-    allowedOrigins:
-      - "http://localhost:5173"
+    allowedOrigins: "http://localhost:5173"
 

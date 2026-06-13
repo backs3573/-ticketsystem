@@ -4,6 +4,7 @@ import com.oshikatsu.auth.auth.dto.LoginRequest;
 import com.oshikatsu.auth.auth.dto.LoginResponse;
 import com.oshikatsu.auth.common.ErrorInfo;
 import com.oshikatsu.auth.jwt.JwtService;
+import com.oshikatsu.auth.user.UserAccount;
 import com.oshikatsu.auth.user.UserAccountRepository;
 import com.oshikatsu.component.Userbean;
 import jakarta.validation.Valid;
@@ -40,7 +41,7 @@ public class AuthController {
 
   @PostMapping("/login")
   public LoginResponse login(@RequestBody @Valid LoginRequest req) {
-    String user = users.findByEmail(req.email())
+    UserAccount user = users.findByEmail(req.email())
         .orElseThrow(() -> new ResponseStatusException(
             HttpStatus.UNAUTHORIZED, ErrorInfo.EMAIL_OR_PASSWORD_IS_INCORRECT));
 
@@ -48,12 +49,12 @@ public class AuthController {
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, ErrorInfo.EMAIL_OR_PASSWORD_IS_INCORRECT);
     }
 
-    String ub = Userbean.from(user);
+    Userbean ub = Userbean.from(user);
     String token = jwt.issueToken(
         ub.id().toString(),
         Map.of(Userbean.CLAIM_EMAIL, ub.email(), Userbean.CLAIM_ROLES, user.getRoles())
     );
 
-    return new LoginResponse(token, "Bearer", expiresSeconds, ub);
+    return new LoginResponse(token, "Bearer", expiresSeconds, Userbean.from(user));
   }
 }
