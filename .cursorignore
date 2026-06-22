@@ -1,0 +1,49 @@
+# Build outputs
+target/
+dist/
+build/
+.gradle/
+
+# Dependencies
+node_modules/
+.m2/
+
+# IDE & editor
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Compiled & packaged files
+*.class
+*.jar
+*.war
+*.zip
+
+# Logs & temp
+*.log
+*.tmp
+.npmrc
+
+# Media files
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.pdf
+*.ico
+
+# Testing & coverage
+coverage/
+.nyc_output/
+*.lcov
+
+# Environment
+.env.local
+.env.*.local
+
+# Git
+.git/
+.gitignore
