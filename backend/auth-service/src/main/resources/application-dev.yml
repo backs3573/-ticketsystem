@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/authdb
+    username: auth_user
+    password: auth_password
+    driver-class-name: org.postgresql.Driver
+
+app:
+  jwt:
+    secret: "dev-secret-change-me-dev-secret-change-me"
+  cors:
+    allowedOrigins: "http://localhost:5173"
+  passwordReset:
+    resetUrlBase: "http://localhost:5173/reset-password"

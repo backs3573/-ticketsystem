@@ -1,7 +1,6 @@
 package com.oshikatsu.auth.jwt;
 
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -36,7 +35,7 @@ public class JwtService {
         .issuedAt(Date.from(now))
         .expiration(Date.from(exp))
         .claims(claims)
-        .signWith(key, SignatureAlgorithm.HS256)
+        .signWith(key, Jwts.SIG.HS256)
         .compact();
   }
 }

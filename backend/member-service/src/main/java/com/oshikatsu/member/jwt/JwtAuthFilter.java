@@ -1,11 +1,13 @@
 package com.oshikatsu.member.jwt;
 
+import com.oshikatsu.component.Constants;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -38,10 +40,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     try {
       Claims claims = verifier.verifyAndGetClaims(token);
       var userId = claims.getSubject();
-      var roles = claims.get("roles", String.class);
+      var roles = claims.get(Constants.JWT_CLAIM_ROLES, String.class);
+      // roles はカンマ区切りの文字列（例: "ROLE_USER,ROLE_ADMIN"）
       var authorities = roles == null || roles.isBlank()
           ? List.<SimpleGrantedAuthority>of()
-          : List.of(new SimpleGrantedAuthority(roles));
+          : Arrays.stream(roles.split(","))
+              .map(String::trim)
+              .filter(r -> !r.isEmpty())
+              .map(SimpleGrantedAuthority::new)
+              .toList();
 
       var auth = new UsernamePasswordAuthenticationToken(userId, null, authorities);
       auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

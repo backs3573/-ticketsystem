@@ -1,5 +1,6 @@
 package com.oshikatsu.member.member;
 
+import com.oshikatsu.component.Constants;
 import com.oshikatsu.member.member.dto.MeResponse;
 import com.oshikatsu.member.member.dto.UpdateMeRequest;
 import jakarta.validation.Valid;
@@ -19,31 +20,38 @@ public class MeController {
   public MeResponse me(Authentication auth) {
     var userId = (String) auth.getPrincipal();
     var profile = profiles.findByUserId(userId)
-        .orElseGet(() -> profiles.save(new MemberProfile(userId, "推し活ユーザー", null)));
+        .orElseGet(() -> profiles.save(new MemberProfile(userId, Constants.DEFAULT_DISPLAY_NAME, null)));
 
-    return new MeResponse(
-        profile.getUserId(),
-        profile.getDisplayName(),
-        profile.getFavoriteArtist(),
-        profile.getCreatedAt()
-    );
+    return toResponse(profile);
   }
 
   @PutMapping
   public MeResponse updateMe(@RequestBody @Valid UpdateMeRequest req, Authentication auth) {
     var userId = (String) auth.getPrincipal();
     var profile = profiles.findByUserId(userId)
-        .orElseGet(() -> profiles.save(new MemberProfile(userId, req.displayName(), req.favoriteArtist())));
+        .orElseGet(() -> new MemberProfile(userId, req.nickname(), req.favoriteMemberName()));
 
-    profile.setDisplayName(req.displayName());
-    profile.setFavoriteArtist(req.favoriteArtist());
+    profile.setNickname(req.nickname());
+    profile.setFavoriteMemberName(req.favoriteMemberName());
+    profile.setBio(req.bio());
+    profile.setProfileImageUrl(req.profileImageUrl());
     profiles.save(profile);
 
+    return toResponse(profile);
+  }
+
+  private MeResponse toResponse(MemberProfile profile) {
     return new MeResponse(
         profile.getUserId(),
-        profile.getDisplayName(),
-        profile.getFavoriteArtist(),
-        profile.getCreatedAt()
+        profile.getNickname(),
+        profile.getFavoriteMemberName(),
+        profile.getBio(),
+        profile.getProfileImageUrl(),
+        profile.getFanLevel(),
+        profile.getTotalSpentAmount(),
+        profile.getTicketCount(),
+        profile.getCreatedAt(),
+        profile.getUpdatedAt()
     );
   }
 }

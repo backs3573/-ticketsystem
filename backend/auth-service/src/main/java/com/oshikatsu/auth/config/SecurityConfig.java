@@ -24,10 +24,9 @@ public class SecurityConfig {
         .csrf(csrf -> csrf.disable())
         .cors(Customizer.withDefaults())
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/api/auth/**", "/actuator/**", "/h2-console/**").permitAll()
+            .requestMatchers("/api/auth/**", "/actuator/**").permitAll()
             .anyRequest().authenticated()
-        )
-        .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin())); // H2 console
+        );
 
     return http.build();
   }
@@ -39,9 +38,10 @@ public class SecurityConfig {
 
   @Bean
   public CorsConfigurationSource corsConfigurationSource(
-      @Value("${app.cors.allowedOrigins}") List<String> allowedOrigins
+      @Value("${app.cors.allowedOrigins}") String allowedOriginsStr
   ) {
     var cfg = new CorsConfiguration();
+    var allowedOrigins = List.of(allowedOriginsStr.split(","));
     cfg.setAllowedOrigins(allowedOrigins);
     cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
     cfg.setAllowedHeaders(List.of("*"));

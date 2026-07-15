@@ -1,0 +1,26 @@
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/authdb
+    username: auth_user
+    password: auth_password
+    driverClassName: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    properties:
+      hibernate:
+        format_sql: true
+
+app:
+  jwt:
+    issuer: oshikatsu-auth
+    # 32bytes以上推奨。開発用の固定値（本番は環境変数等に）
+    secret: "dev-secret-change-me-dev-secret-change-me"
+    expiresSeconds: 3600
+  cors:
+    allowedOrigins: "http://localhost:5173"
+

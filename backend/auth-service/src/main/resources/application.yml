@@ -1,28 +1,23 @@
 server:
   port: 8081
+  error:
+    include-message: always
 
 spring:
-  datasource:
-    url: jdbc:h2:mem:authdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
-    driverClassName: org.h2.Driver
-    username: sa
-    password:
+  profiles:
+    active: dev
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
     properties:
       hibernate:
         format_sql: true
-  h2:
-    console:
-      enabled: true
+  flyway:
+    enabled: true
 
 app:
   jwt:
     issuer: oshikatsu-auth
-    # 32bytes以上推奨。開発用の固定値（本番は環境変数等に）
-    secret: "dev-secret-change-me-dev-secret-change-me"
     expiresSeconds: 3600
-  cors:
-    allowedOrigins: "http://localhost:5173"
 

@@ -29,20 +29,20 @@ public class SecurityConfig {
         .csrf(csrf -> csrf.disable())
         .cors(Customizer.withDefaults())
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/actuator/**", "/h2-console/**").permitAll()
+            .requestMatchers("/actuator/**").permitAll()
             .anyRequest().authenticated()
         )
-        .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
-        .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
+        .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
     return http.build();
   }
 
   @Bean
   public CorsConfigurationSource corsConfigurationSource(
-      @Value("${app.cors.allowedOrigins}") List<String> allowedOrigins
+      @Value("${app.cors.allowedOrigins}") String allowedOriginsStr
   ) {
     var cfg = new CorsConfiguration();
+    var allowedOrigins = List.of(allowedOriginsStr.split(","));
     cfg.setAllowedOrigins(allowedOrigins);
     cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
     cfg.setAllowedHeaders(List.of("*"));

@@ -55,8 +55,9 @@ The frontend talks directly to both backend services — there is no API gateway
 Issues JWT tokens. Key files:
 - `auth/AuthController` — `POST /api/auth/login` → verifies password, returns JWT
 - `UserService/API/SignupController` — `POST /api/auth/signup`
+- `passwordreset/PasswordResetController` — `POST /api/auth/password-reset/request` / `confirm`; tokens stored as SHA-256 hashes in `password_reset_tokens` (30-min expiry, single-use); dev notifier logs the reset URL instead of sending email (design docs: `docs/design/password-reset-*.md`)
 - `jwt/JwtService` — issues HS256 tokens; claims include `email` and `roles`
-- `user/UserAccount` — JPA entity stored in H2 (`authdb`); roles stored as a plain string (e.g. `"ROLE_USER"`)
+- `user/UserAccount` — JPA entity stored in PostgreSQL table `users`; roles stored as a plain string (e.g. `"ROLE_USER"`)
 - `seed/DevDataInitializer` — seeds `demo@example.com` / `password` on startup
 - Build output goes to `~/.cache/ticketsystem/auth-service/target` (configured in pom.xml)
 
@@ -80,24 +81,31 @@ Two loose files (`ErrorInfo.java`, `Userbean.java`) that are compiled into both 
 
 ### Database
 
-Both services use H2 in-memory with `MODE=PostgreSQL`:
-- auth-service: `jdbc:h2:mem:authdb`
-- member-service: `jdbc:h2:mem:memberdb`
-- H2 console enabled at `/h2-console` on each service
+Both services use PostgreSQL (dev/prod environment separation via Spring Profiles):
+- **Development**: docker-compose postgres container (localhost:5432) with separate `authdb` and `memberdb` databases
+- **Production**: Environment variables (DB_URL, DB_USERNAME, DB_PASSWORD)
+- Schema managed by Flyway versioned SQL migrations (V1__Create_xxx_table.sql pattern, not Hibernate ddl-auto)
+- Use `docker-compose up -d` to start local PostgreSQL; migrations run automatically on service startup
 
-### JWT config (application.yml)
+### Configuration (application.yml profiles)
 
-```yaml
-app:
-  jwt:
-    issuer: oshikatsu-auth
-    secret: "dev-secret-change-me-dev-secret-change-me"   # same in both services
-    expiresSeconds: 3600   # auth-service only
-  cors:
-    allowedOrigins: "http://localhost:5173"
+Each service has three YAML files:
+- `application.yml` — shared settings (port, profile activation, Flyway, JPA mode: validate)
+- `application-dev.yml` — dev defaults (localhost PostgreSQL connection, dev JWT secret)
+- `application-prod.yml` — prod env vars only (DB_URL, DB_USERNAME, DB_PASSWORD, JWT_SECRET, CORS_ALLOWED_ORIGINS required)
+
+Active profile controlled by `SPRING_PROFILES_ACTIVE` env var (defaults to `dev`). Prod mode fails to start if env vars are not set (fail-fast validation).
+
+Example prod startup:
+```bash
+export DB_URL="jdbc:postgresql://prod-db:5432/authdb"
+export DB_USERNAME="auth_user"
+export DB_PASSWORD="..." 
+export JWT_SECRET="..." 
+export CORS_ALLOWED_ORIGINS="https://example.com"
+export SPRING_PROFILES_ACTIVE=prod
+java -jar auth-service.jar
 ```
-
-The secret must be identical in both services.
 
 ## Known Code Structure Issues
 

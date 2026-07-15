@@ -6,6 +6,7 @@ import com.oshikatsu.auth.common.ErrorInfo;
 import com.oshikatsu.auth.jwt.JwtService;
 import com.oshikatsu.auth.user.UserAccount;
 import com.oshikatsu.auth.user.UserAccountRepository;
+import com.oshikatsu.component.Constants;
 import com.oshikatsu.component.Userbean;
 import jakarta.validation.Valid;
 import java.util.Map;
@@ -49,12 +50,17 @@ public class AuthController {
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, ErrorInfo.EMAIL_OR_PASSWORD_IS_INCORRECT);
     }
 
-    Userbean ub = Userbean.from(user);
+    if (!Constants.USER_STATUS_ACTIVE.equals(user.getStatus())) {
+      // 無効化・削除済みユーザー。存在有無を悟らせないため認証失敗と同じ応答を返す
+      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, ErrorInfo.EMAIL_OR_PASSWORD_IS_INCORRECT);
+    }
+
+    Userbean ub = new Userbean(user.getUuid(), user.getEmail());
     String token = jwt.issueToken(
         ub.id().toString(),
-        Map.of(Userbean.CLAIM_EMAIL, ub.email(), Userbean.CLAIM_ROLES, user.getRoles())
+        Map.of(Constants.JWT_CLAIM_EMAIL, ub.email(), Constants.JWT_CLAIM_ROLES, user.getRoles())
     );
 
-    return new LoginResponse(token, "Bearer", expiresSeconds, Userbean.from(user));
+    return new LoginResponse(token, "Bearer", expiresSeconds, ub);
   }
 }

@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.oshikatsu.member.member.MeApiIntegrationTest
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.29 s -- in com.oshikatsu.member.member.MeApiIntegrationTest

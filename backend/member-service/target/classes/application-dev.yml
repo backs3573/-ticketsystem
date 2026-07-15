@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/memberdb
+    username: member_user
+    password: member_password
+    driver-class-name: org.postgresql.Driver
+
+app:
+  jwt:
+    secret: "dev-secret-change-me-dev-secret-change-me"
+  cors:
+    allowedOrigins: "http://localhost:5173"
